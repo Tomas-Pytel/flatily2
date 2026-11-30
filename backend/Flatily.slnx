@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Flatily.Api/Flatily.Api.csproj" Id="9b963f0d-d8e8-46d2-8610-c755260f0163" />
+  <Project Path="Flatily.IntegrationTests/Flatily.IntegrationTests.csproj" Id="1aabb7fd-00b2-4e80-be5a-6c4239bde954" />
+  <Project Path="Flatily.UnitTests/Flatily.UnitTests.csproj" Id="bd998185-0cdd-4615-a79a-20d9ef069369" />
+</Solution>
