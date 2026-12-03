@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  permissions:
+    contents: read
   pull_request:
     branches: [main, "m[0-9]*"]
   push:
@@ -19,7 +21,7 @@ jobs:
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          global-json-file: backend/global.json
 
       - name: Restore
         run: dotnet restore
