@@ -1,12 +1,17 @@
 name: CI
 
 on:
-  permissions:
-    contents: read
   pull_request:
     branches: [main, "m[0-9]*"]
   push:
     branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   backend:
