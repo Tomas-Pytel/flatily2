@@ -1,0 +1,17 @@
+namespace Flatily.Api.Common.Entities
+{
+    public class Address
+    {
+        public const string DefaultCountry = "SK";
+
+        public string? Street { get; set; }
+
+        public string? Number { get; set; }
+
+        public string? City { get; set; }
+
+        public string? PostalCode { get; set; }
+
+        public string Country { get; set; } = DefaultCountry;
+    }
+}
