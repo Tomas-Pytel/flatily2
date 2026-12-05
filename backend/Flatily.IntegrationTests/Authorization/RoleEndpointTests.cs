@@ -69,6 +69,9 @@ namespace Flatily.IntegrationTests.Authorization
                 OrganizationId = organization.Id,
                 UserId = user.Id,
                 Role = role,
+                // ck_memberships_tenant_id: a tenant membership must point to a tenant.
+                // TODO M1: seed a real tenant once the tenants table has a foreign key.
+                TenantId = role == MembershipRole.Tenant ? Guid.NewGuid() : null,
             });
 
             return user.Id;

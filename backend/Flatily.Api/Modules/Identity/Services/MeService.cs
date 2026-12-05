@@ -33,7 +33,7 @@ namespace Flatily.Api.Modules.Identity.Services
 
             User user = await _dbContext.Users.SingleAsync(u => u.Id == userId, cancellationToken);
 
-            // Email is a copy from Supabase (chapter 6). Updated through EF, so the interceptor sets updated_at.
+            // Email is a copy from Supabase. Updated through EF, so the interceptor sets updated_at.
             if (user.Email != email)
             {
                 user.Email = email;
