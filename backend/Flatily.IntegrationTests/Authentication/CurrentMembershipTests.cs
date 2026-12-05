@@ -8,8 +8,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Flatily.IntegrationTests.Authentication
 {
-    // There is no protected endpoint yet, so the tests call an unknown URL:
-    // 404 = the request went through, 403 = the middleware stopped it.
+    // There is no endpoint yet, so the tests call an unknown URL:
+    // 404 = the request went through, 403 = the middleware stopped it, 401 = token rejected.
     public class CurrentMembershipTests : IClassFixture<FlatilyApiFactory>
     {
         private const string AnyPath = "/api/v1/does-not-exist";
@@ -69,13 +69,13 @@ namespace Flatily.IntegrationTests.Authentication
         }
 
         // A deactivated user gets 403 only with a valid token.
-        // 404 here means the API rejected the token and treated the request as anonymous.
+        // 401 here means the API rejected the token and treated the request as anonymous.
         [Theory]
         [InlineData("wrong-issuer")]
         [InlineData("wrong-audience")]
         [InlineData("expired")]
         [InlineData("wrong-key")]
-        public async Task InvalidToken_IsIgnored(string invalidPart)
+        public async Task InvalidToken_ReturnsUnauthorized(string invalidPart)
         {
             var userId = await SeedUserAsync(MembershipStatus.Deactivated);
 
@@ -95,7 +95,7 @@ namespace Flatily.IntegrationTests.Authentication
 
             var response = await client.GetAsync(AnyPath, TestContext.Current.CancellationToken);
 
-            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
         private async Task<Guid> SeedUserAsync(params string[] membershipStatuses)

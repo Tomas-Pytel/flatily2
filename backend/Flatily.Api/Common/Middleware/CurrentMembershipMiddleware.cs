@@ -43,7 +43,14 @@ namespace Flatily.Api.Common.Middleware
                 return;
             }
 
-            currentUser.SetUser(userId);
+            // The users row may not exist yet (created by the first /me call).
+            var platformRole = await dbContext.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.PlatformRole)
+                .FirstOrDefaultAsync(context.RequestAborted);
+
+            currentUser.SetUser(userId, platformRole == PlatformRole.SuperAdmin);
 
             var memberships = await dbContext.Memberships
                 .AsNoTracking()

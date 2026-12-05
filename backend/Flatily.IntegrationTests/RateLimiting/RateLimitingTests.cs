@@ -16,7 +16,7 @@ namespace Flatily.IntegrationTests.RateLimiting
         [Fact]
         public async Task RequestsOverLimit_ReturnTooManyRequestsAsProblemDetails()
         {
-            var client = _factory.CreateClient();
+            var client = _factory.CreateClientFor(Guid.NewGuid());
             var cancellationToken = TestContext.Current.CancellationToken;
 
             for (var i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)

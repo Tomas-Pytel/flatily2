@@ -1,3 +1,4 @@
+using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Extensions;
 using Flatily.Api.Common.Middleware;
 using Flatily.Api.Infrastructure.Authentication;
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 builder.Services.AddProblemDetails();
 builder.Services.AddSupabaseAuthentication();
 builder.Services.AddCurrentMembership();
+builder.Services.AddAppAuthorization();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
 

@@ -15,14 +15,18 @@ namespace Flatily.Api.Common.Authorization
 
         public Guid? TenantId { get; private set; }
 
+        // users.platform_role = super_admin. Platform level, not a membership.
+        public bool IsSuperAdmin { get; private set; }
+
         public bool IsAuthenticated => UserId is not null;
 
         // False for a signed-in user who is not a member of any organization yet.
         public bool HasMembership => MembershipId is not null;
 
-        public void SetUser(Guid userId)
+        public void SetUser(Guid userId, bool isSuperAdmin)
         {
             UserId = userId;
+            IsSuperAdmin = isSuperAdmin;
         }
 
         public void SetMembership(Guid membershipId, Guid organizationId, string role, Guid? tenantId)
