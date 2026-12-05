@@ -36,5 +36,45 @@ namespace Flatily.IntegrationTests.RateLimiting
             var live = await client.GetAsync("/health/live", cancellationToken);
             Assert.Equal(HttpStatusCode.OK, live.StatusCode);
         }
+
+        // All test clients share one IP, so this proves the counter is per user, not per IP.
+        [Fact]
+        public async Task UserOverLimit_DoesNotBlockOtherUser()
+        {
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var first = _factory.CreateClientFor(Guid.NewGuid());
+            var second = _factory.CreateClientFor(Guid.NewGuid());
+
+            for (var i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
+            {
+                await first.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            }
+
+            var firstRejected = await first.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            var secondAllowed = await second.GetAsync("/api/v1/does-not-exist", cancellationToken);
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, firstRejected.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, secondAllowed.StatusCode);
+        }
+
+        // Anonymous requests are counted per IP and do not use up a user's limit.
+        [Fact]
+        public async Task AnonymousOverLimit_DoesNotBlockSignedInUser()
+        {
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var anonymous = _factory.CreateClient();
+            var user = _factory.CreateClientFor(Guid.NewGuid());
+
+            for (var i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
+            {
+                await anonymous.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            }
+
+            var anonymousRejected = await anonymous.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            var userAllowed = await user.GetAsync("/api/v1/does-not-exist", cancellationToken);
+
+            Assert.Equal(HttpStatusCode.TooManyRequests, anonymousRejected.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, userAllowed.StatusCode);
+        }
     }
 }

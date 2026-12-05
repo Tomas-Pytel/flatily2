@@ -40,7 +40,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 // Reads the Bearer token and sets the user. Must run before the rate limiter,
-// so the limiter can later count requests per user (M0-04).
+// so the limiter can count requests per user.
 app.UseAuthentication();
 
 app.UseRateLimiter();
