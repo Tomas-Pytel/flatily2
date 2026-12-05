@@ -1,9 +1,12 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Cryptography;
+using Flatily.Api.Common.Responses;
 using Flatily.Api.Modules.Identity.Models;
 using Flatily.Api.Modules.Organizations.Models;
 using Flatily.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Flatily.IntegrationTests.Authentication
@@ -24,13 +27,19 @@ namespace Flatily.IntegrationTests.Authentication
         [Fact]
         public async Task DeactivatedMembership_ReturnsForbiddenAsProblemDetails()
         {
-            var userId = await SeedUserAsync(MembershipStatus.Deactivated);
+            Guid userId = await SeedUserAsync(MembershipStatus.Deactivated);
 
-            var response = await _factory.CreateClientFor(userId)
+            HttpResponseMessage response = await _factory.CreateClientFor(userId)
                 .GetAsync(AnyPath, TestContext.Current.CancellationToken);
 
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
             Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+            // Same title as every 403, the reason is in detail.
+            ProblemDetails? problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(TestContext.Current.CancellationToken);
+            Assert.NotNull(problem);
+            Assert.Equal(ProblemTitles.Forbidden, problem.Title);
+            Assert.Equal("Váš prístup bol deaktivovaný.", problem.Detail);
         }
 
         [Fact]

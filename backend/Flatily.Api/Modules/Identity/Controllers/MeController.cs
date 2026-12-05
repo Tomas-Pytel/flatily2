@@ -34,8 +34,9 @@ namespace Flatily.Api.Modules.Identity.Controllers
             if (string.IsNullOrWhiteSpace(email))
             {
                 return Problem(
+                    detail: "Prihlasovací token neobsahuje e-mail.",
                     statusCode: StatusCodes.Status401Unauthorized,
-                    title: "Prihlasovací token neobsahuje e-mail.");
+                    title: ProblemTitles.Unauthorized);
             }
 
             Result<MeDto> result = await _meService.GetAsync(email, cancellationToken);

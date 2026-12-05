@@ -1,4 +1,5 @@
 using Flatily.Api.Common.Authorization;
+using Flatily.Api.Common.Responses;
 using Flatily.Api.Infrastructure.Persistence;
 using Flatily.Api.Modules.Identity.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -87,7 +88,7 @@ namespace Flatily.Api.Common.Middleware
             HttpContext context,
             IProblemDetailsService problemDetailsService,
             int statusCode,
-            string title)
+            string detail)
         {
             context.Response.StatusCode = statusCode;
 
@@ -97,7 +98,8 @@ namespace Flatily.Api.Common.Middleware
                 ProblemDetails = new ProblemDetails
                 {
                     Status = statusCode,
-                    Title = title,
+                    Title = ProblemTitles.For(statusCode),
+                    Detail = detail,
                 },
             });
         }
