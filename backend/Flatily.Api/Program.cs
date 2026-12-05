@@ -4,6 +4,7 @@ using Flatily.Api.Common.Middleware;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
 using Flatily.Api.Infrastructure.Persistence.Interceptors;
+using Flatily.Api.Modules.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +25,8 @@ builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
+
+builder.Services.AddIdentityModule();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
