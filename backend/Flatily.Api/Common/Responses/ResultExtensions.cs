@@ -35,20 +35,20 @@ namespace Flatily.Api.Common.Responses
 
         private static ActionResult ToProblem(ControllerBase controller, ResultStatus status, IEnumerable<string> errors)
         {
-            (int statusCode, string title) = status switch
+            int statusCode = status switch
             {
-                ResultStatus.NotFound => (StatusCodes.Status404NotFound, "Záznam sa nenašiel."),
-                ResultStatus.Conflict => (StatusCodes.Status409Conflict, "Zmena je v konflikte s aktuálnymi údajmi."),
-                ResultStatus.Forbidden => (StatusCodes.Status403Forbidden, "Na túto akciu nemáte oprávnenie."),
-                ResultStatus.Unauthorized => (StatusCodes.Status401Unauthorized, "Nie ste prihlásený."),
-                ResultStatus.Unavailable => (StatusCodes.Status503ServiceUnavailable, "Služba je dočasne nedostupná."),
-                ResultStatus.Error => (StatusCodes.Status422UnprocessableEntity, "Požiadavku nie je možné spracovať."),
-                _ => (StatusCodes.Status500InternalServerError, "Nastala neočakávaná chyba."),
+                ResultStatus.NotFound => StatusCodes.Status404NotFound,
+                ResultStatus.Conflict => StatusCodes.Status409Conflict,
+                ResultStatus.Forbidden => StatusCodes.Status403Forbidden,
+                ResultStatus.Unauthorized => StatusCodes.Status401Unauthorized,
+                ResultStatus.Unavailable => StatusCodes.Status503ServiceUnavailable,
+                ResultStatus.Error => StatusCodes.Status422UnprocessableEntity,
+                _ => StatusCodes.Status500InternalServerError,
             };
 
             string? detail = errors.Any() ? string.Join(" ", errors) : null;
 
-            return controller.Problem(detail: detail, statusCode: statusCode, title: title);
+            return controller.Problem(detail: detail, statusCode: statusCode, title: ProblemTitles.For(statusCode));
         }
 
         // 400 with the errors per field, so the web can show them next to the inputs.
@@ -62,7 +62,7 @@ namespace Flatily.Api.Common.Responses
             }
 
             return controller.ValidationProblem(
-                title: "Zadané údaje nie sú platné.",
+                title: ProblemTitles.BadRequest,
                 modelStateDictionary: modelState);
         }
     }

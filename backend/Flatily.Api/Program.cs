@@ -1,10 +1,12 @@
 using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Extensions;
 using Flatily.Api.Common.Middleware;
+using Flatily.Api.Common.Responses;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
 using Flatily.Api.Infrastructure.Persistence.Interceptors;
 using Flatily.Api.Modules.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,7 +21,14 @@ builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) => option
     .AddInterceptors(serviceProvider.GetRequiredService<TimestampsInterceptor>()));
 
 // Registers the service that writes errors as ProblemDetails (JSON).
-builder.Services.AddProblemDetails();
+// 500 from UseExceptionHandler gets a Slovak title. Other statuses set their title where they are created.
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    if (context.ProblemDetails.Status == StatusCodes.Status500InternalServerError)
+    {
+        context.ProblemDetails.Title = ProblemTitles.InternalServerError;
+    }
+});
 builder.Services.AddSupabaseAuthentication();
 builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
@@ -37,8 +46,23 @@ var app = builder.Build();
 // and returns 500 as ProblemDetails.
 app.UseExceptionHandler();
 
-// Adds a ProblemDetails body to error responses that have no body (e.g. 404).
-app.UseStatusCodePages();
+// Adds a ProblemDetails body with a Slovak title to error responses that have no body
+// (e.g. 401 without a token, 403 from a policy, 404 for an unknown URL).
+app.UseStatusCodePages(async statusCodeContext =>
+{
+    HttpContext httpContext = statusCodeContext.HttpContext;
+    IProblemDetailsService problemDetailsService = httpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+
+    await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+    {
+        HttpContext = httpContext,
+        ProblemDetails = new ProblemDetails
+        {
+            Status = httpContext.Response.StatusCode,
+            Title = ProblemTitles.For(httpContext.Response.StatusCode),
+        },
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {
