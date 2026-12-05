@@ -1,7 +1,9 @@
 using System.Net.Http.Headers;
+using System.Reflection;
 using Flatily.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -24,11 +26,11 @@ namespace Flatily.IntegrationTests.Infrastructure
             await dbContext.Database.MigrateAsync();
         }
 
-        public HttpClient CreateClientFor(Guid userId)
+        public HttpClient CreateClientFor(Guid userId, string? email = null)
         {
             var client = CreateClient();
             client.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", TestTokens.Create(userId));
+                new AuthenticationHeaderValue("Bearer", TestTokens.Create(userId, email: email));
             return client;
         }
 
@@ -50,6 +52,17 @@ namespace Flatily.IntegrationTests.Infrastructure
 
             builder.ConfigureTestServices(services =>
             {
+                // Adds TestEndpointsController. The API itself does not know the test assembly.
+                services.AddControllers().ConfigureApplicationPartManager(manager =>
+                {
+                    Assembly testAssembly = typeof(TestEndpointsController).Assembly;
+
+                    if (!manager.ApplicationParts.OfType<AssemblyPart>().Any(p => p.Assembly == testAssembly))
+                    {
+                        manager.ApplicationParts.Add(new AssemblyPart(testAssembly));
+                    }
+                });
+
                 // A fixed configuration means the API never downloads metadata or JWKS.
                 // All other checks (issuer, audience, lifetime, ES256) stay as in production.
                 services.Configure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>

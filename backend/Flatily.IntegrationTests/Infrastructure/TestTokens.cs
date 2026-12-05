@@ -22,7 +22,8 @@ namespace Flatily.IntegrationTests.Infrastructure
             string issuer = Issuer,
             string audience = Audience,
             DateTime? expires = null,
-            SecurityKey? signingKey = null)
+            SecurityKey? signingKey = null,
+            string? email = null)
         {
             var now = DateTime.UtcNow;
             var expiresAt = expires ?? now.AddHours(1);
@@ -38,6 +39,7 @@ namespace Flatily.IntegrationTests.Infrastructure
                 {
                     [JwtRegisteredClaimNames.Sub] = userId.ToString(),
                     ["role"] = "authenticated",
+                    ["email"] = email ?? $"{userId}@test.sk",
                 },
                 SigningCredentials = new SigningCredentials(
                     signingKey ?? SigningKey,
