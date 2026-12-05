@@ -1,4 +1,5 @@
 using Flatily.Api.Common.Extensions;
+using Flatily.Api.Common.Middleware;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 // Registers the service that writes errors as ProblemDetails (JSON).
 builder.Services.AddProblemDetails();
 builder.Services.AddSupabaseAuthentication();
+builder.Services.AddCurrentMembership();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
 
@@ -40,6 +42,10 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseRateLimiter();
+
+// Current organization and role from memberships. After the rate limiter,
+// so rejected requests do not hit the database.
+app.UseCurrentMembership();
 
 app.UseAuthorization();
 
