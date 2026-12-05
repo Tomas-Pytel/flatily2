@@ -1,5 +1,9 @@
 @Flatily.Api_HostAddress = http://localhost:5255
 
-GET {{Flatily.Api_HostAddress}}/health
+GET {{Flatily.Api_HostAddress}}/health/live
+
+###
+
+GET {{Flatily.Api_HostAddress}}/health/ready
 
 ###
