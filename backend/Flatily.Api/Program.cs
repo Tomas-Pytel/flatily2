@@ -3,14 +3,19 @@ using Flatily.Api.Common.Extensions;
 using Flatily.Api.Common.Middleware;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
+using Flatily.Api.Infrastructure.Persistence.Interceptors;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options => options
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TimestampsInterceptor>();
+
+builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) => options
     .UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured."))
-    .UseSnakeCaseNamingConvention());
+    .UseSnakeCaseNamingConvention()
+    .AddInterceptors(serviceProvider.GetRequiredService<TimestampsInterceptor>()));
 
 // Registers the service that writes errors as ProblemDetails (JSON).
 builder.Services.AddProblemDetails();

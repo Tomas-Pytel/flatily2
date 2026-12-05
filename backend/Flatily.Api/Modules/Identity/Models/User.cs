@@ -2,7 +2,7 @@ using Flatily.Api.Common.Entities;
 
 namespace Flatily.Api.Modules.Identity.Models
 {
-    public class User : Entity
+    public class User : Entity, IHasTimestamps
     {
         public User(Guid id, string email)
         {

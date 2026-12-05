@@ -2,7 +2,7 @@ using Flatily.Api.Common.Entities;
 
 namespace Flatily.Api.Modules.Identity.Models
 {
-    public class Membership : Entity, IOrganizationEntity
+    public class Membership : Entity, IOrganizationEntity, IHasTimestamps
     {
         public Guid OrganizationId { get; set; }
 

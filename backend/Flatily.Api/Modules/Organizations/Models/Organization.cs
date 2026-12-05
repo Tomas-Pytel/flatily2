@@ -2,7 +2,7 @@ using Flatily.Api.Common.Entities;
 
 namespace Flatily.Api.Modules.Organizations.Models
 {
-    public class Organization : Entity
+    public class Organization : Entity, IHasTimestamps
     {
         public required string Name { get; set; }
 
