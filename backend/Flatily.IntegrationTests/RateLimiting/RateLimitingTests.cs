@@ -41,17 +41,17 @@ namespace Flatily.IntegrationTests.RateLimiting
         [Fact]
         public async Task UserOverLimit_DoesNotBlockOtherUser()
         {
-            var cancellationToken = TestContext.Current.CancellationToken;
-            var first = _factory.CreateClientFor(Guid.NewGuid());
-            var second = _factory.CreateClientFor(Guid.NewGuid());
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            HttpClient first = _factory.CreateClientFor(Guid.NewGuid());
+            HttpClient second = _factory.CreateClientFor(Guid.NewGuid());
 
-            for (var i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
+            for (int i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
             {
                 await first.GetAsync("/api/v1/does-not-exist", cancellationToken);
             }
 
-            var firstRejected = await first.GetAsync("/api/v1/does-not-exist", cancellationToken);
-            var secondAllowed = await second.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            HttpResponseMessage firstRejected = await first.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            HttpResponseMessage secondAllowed = await second.GetAsync("/api/v1/does-not-exist", cancellationToken);
 
             Assert.Equal(HttpStatusCode.TooManyRequests, firstRejected.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, secondAllowed.StatusCode);
@@ -61,17 +61,17 @@ namespace Flatily.IntegrationTests.RateLimiting
         [Fact]
         public async Task AnonymousOverLimit_DoesNotBlockSignedInUser()
         {
-            var cancellationToken = TestContext.Current.CancellationToken;
-            var anonymous = _factory.CreateClient();
-            var user = _factory.CreateClientFor(Guid.NewGuid());
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            HttpClient anonymous = _factory.CreateClient();
+            HttpClient user = _factory.CreateClientFor(Guid.NewGuid());
 
-            for (var i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
+            for (int i = 0; i < LowRateLimitApiFactory.PermitLimit; i++)
             {
                 await anonymous.GetAsync("/api/v1/does-not-exist", cancellationToken);
             }
 
-            var anonymousRejected = await anonymous.GetAsync("/api/v1/does-not-exist", cancellationToken);
-            var userAllowed = await user.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            HttpResponseMessage anonymousRejected = await anonymous.GetAsync("/api/v1/does-not-exist", cancellationToken);
+            HttpResponseMessage userAllowed = await user.GetAsync("/api/v1/does-not-exist", cancellationToken);
 
             Assert.Equal(HttpStatusCode.TooManyRequests, anonymousRejected.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, userAllowed.StatusCode);

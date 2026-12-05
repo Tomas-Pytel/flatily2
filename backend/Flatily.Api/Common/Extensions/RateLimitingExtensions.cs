@@ -83,7 +83,7 @@ namespace Flatily.Api.Common.Extensions
         // An invalid token is not authenticated and falls back to the IP.
         private static string GetPartitionKey(HttpContext context)
         {
-            var userId = context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+            string? userId = context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
             if (context.User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId))
             {

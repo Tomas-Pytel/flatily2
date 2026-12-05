@@ -1,5 +1,6 @@
 using Flatily.Api.Common.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Flatily.Api.Infrastructure.Persistence.Interceptors
@@ -39,9 +40,9 @@ namespace Flatily.Api.Infrastructure.Persistence.Interceptors
                 return;
             }
 
-            var now = _timeProvider.GetUtcNow();
+            DateTimeOffset now = _timeProvider.GetUtcNow();
 
-            foreach (var entry in context.ChangeTracker.Entries<IHasTimestamps>())
+            foreach (EntityEntry<IHasTimestamps> entry in context.ChangeTracker.Entries<IHasTimestamps>())
             {
                 if (entry.State == EntityState.Added)
                 {

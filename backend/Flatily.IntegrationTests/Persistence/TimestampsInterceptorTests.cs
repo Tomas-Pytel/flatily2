@@ -18,12 +18,12 @@ namespace Flatily.IntegrationTests.Persistence
         [Fact]
         public async Task Insert_SetsCreatedAtAndUpdatedAtToSameTime()
         {
-            var cancellationToken = TestContext.Current.CancellationToken;
-            var user = new User(Guid.NewGuid(), "insert@example.com");
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            User user = new User(Guid.NewGuid(), "insert@example.com");
 
             await _factory.SeedAsync(user);
 
-            var saved = await LoadUserAsync(user.Id, cancellationToken);
+            User saved = await LoadUserAsync(user.Id, cancellationToken);
 
             Assert.NotEqual(default, saved.CreatedAt);
             Assert.Equal(saved.CreatedAt, saved.UpdatedAt);
@@ -32,15 +32,15 @@ namespace Flatily.IntegrationTests.Persistence
         [Fact]
         public async Task Update_MovesUpdatedAtAndKeepsCreatedAt()
         {
-            var cancellationToken = TestContext.Current.CancellationToken;
-            var user = new User(Guid.NewGuid(), "before@example.com");
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            User user = new User(Guid.NewGuid(), "before@example.com");
             await _factory.SeedAsync(user);
-            var before = await LoadUserAsync(user.Id, cancellationToken);
+            User before = await LoadUserAsync(user.Id, cancellationToken);
 
-            using (var scope = _factory.Services.CreateScope())
+            using (IServiceScope scope = _factory.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var tracked = await dbContext.Users.SingleAsync(u => u.Id == user.Id, cancellationToken);
+                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                User tracked = await dbContext.Users.SingleAsync(u => u.Id == user.Id, cancellationToken);
 
                 tracked.Email = "after@example.com";
                 // A service must not be able to rewrite created_at.
@@ -49,7 +49,7 @@ namespace Flatily.IntegrationTests.Persistence
                 await dbContext.SaveChangesAsync(cancellationToken);
             }
 
-            var after = await LoadUserAsync(user.Id, cancellationToken);
+            User after = await LoadUserAsync(user.Id, cancellationToken);
 
             Assert.Equal("after@example.com", after.Email);
             Assert.Equal(before.CreatedAt, after.CreatedAt);
@@ -58,8 +58,8 @@ namespace Flatily.IntegrationTests.Persistence
 
         private async Task<User> LoadUserAsync(Guid id, CancellationToken cancellationToken)
         {
-            using var scope = _factory.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            using IServiceScope scope = _factory.Services.CreateScope();
+            AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             return await dbContext.Users.AsNoTracking().SingleAsync(u => u.Id == id, cancellationToken);
         }
