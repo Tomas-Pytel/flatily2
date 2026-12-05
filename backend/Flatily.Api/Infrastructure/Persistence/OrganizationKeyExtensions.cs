@@ -34,7 +34,8 @@ namespace Flatily.Api.Infrastructure.Persistence
 
         private static string GetPropertyName<TDependent>(Expression<Func<TDependent, Guid?>> expression)
         {
-            // A non-nullable Guid property is wrapped in a conversion to Guid?.
+            // x => x.BuildingId with a non-nullable Guid becomes Convert(x.BuildingId, Guid?).
+            // Unwrap the Convert to get the property itself.
             var body = expression.Body is UnaryExpression { NodeType: ExpressionType.Convert } convert
                 ? convert.Operand
                 : expression.Body;

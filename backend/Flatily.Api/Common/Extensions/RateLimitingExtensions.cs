@@ -1,40 +1,55 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace Flatily.Api.Common.Extensions
 {
     public static class RateLimitingExtensions
     {
-        public const string HealthPath = "/health";
-
-        private const int PermitLimit = 100;
-        private static readonly TimeSpan Window = TimeSpan.FromMinutes(1);
+        public const string HealthPolicy = "health";
 
         public static IServiceCollection AddGlobalRateLimiter(this IServiceCollection services)
         {
+            services.AddOptions<RateLimitingOptions>()
+                .BindConfiguration(RateLimitingOptions.SectionName);
+
             return services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+                // Global limit for every request.
                 options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 {
-                    if (context.Request.Path.StartsWithSegments(HealthPath))
+                    // Health endpoints skip the global limit.
+                    // /health/ready has its own policy below. Both limits would apply otherwise.
+                    if (context.Request.Path.StartsWithSegments(HealthCheckExtensions.BasePath))
                     {
                         return RateLimitPartition.GetNoLimiter(string.Empty);
                     }
 
-                    var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    var settings = GetSettings(context);
 
-                    return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = PermitLimit,
-                        Window = Window,
-                        QueueLimit = 0,
-                    });
+                    // One counter per client IP.
+                    // TODO M0-04: limit per user. TODO M0-07: real client IP behind proxy.
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        GetClientIp(context),
+                        _ => CreateWindow(settings.PermitLimit, settings.WindowSeconds));
                 });
 
+                // Stricter limit, used only by /health/ready.
+                options.AddPolicy(HealthPolicy, context =>
+                {
+                    var settings = GetSettings(context);
+
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        GetClientIp(context),
+                        _ => CreateWindow(settings.HealthPermitLimit, settings.WindowSeconds));
+                });
+
+                // Runs when a request is over the limit: returns 429 as ProblemDetails.
                 options.OnRejected = async (context, cancellationToken) =>
                 {
+                    // Tells the client how many seconds to wait.
                     if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
                     {
                         context.HttpContext.Response.Headers.RetryAfter =
@@ -55,6 +70,30 @@ namespace Flatily.Api.Common.Extensions
                     });
                 };
             });
+        }
+
+        // Read per request from DI, because the limiter is configured before DI is built.
+        // A limiter is created once per IP, so a config change needs an app restart.
+        private static RateLimitingOptions GetSettings(HttpContext context)
+        {
+            return context.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value;
+        }
+
+        private static string GetClientIp(HttpContext context)
+        {
+            return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        }
+
+        // Fixed window: N requests per window, then 429 until the window ends.
+        // QueueLimit = 0 means extra requests are rejected at once, not queued.
+        private static FixedWindowRateLimiterOptions CreateWindow(int permitLimit, int windowSeconds)
+        {
+            return new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permitLimit,
+                Window = TimeSpan.FromSeconds(windowSeconds),
+                QueueLimit = 0,
+            };
         }
     }
 }

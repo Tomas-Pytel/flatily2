@@ -9,16 +9,22 @@ builder.Services.AddDbContext<AppDbContext>(options => options
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured."))
     .UseSnakeCaseNamingConvention());
 
+// Registers the service that writes errors as ProblemDetails (JSON).
 builder.Services.AddProblemDetails();
 builder.Services.AddGlobalRateLimiter();
-
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<AppDbContext>("database");
+builder.Services.AddAppHealthChecks();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Must be first: it catches exceptions from every middleware below it
+// and returns 500 as ProblemDetails.
+app.UseExceptionHandler();
+
+// Adds a ProblemDetails body to error responses that have no body (e.g. 404).
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
@@ -31,7 +37,7 @@ app.UseRateLimiter();
 
 app.UseAuthorization();
 
-app.MapHealthChecks(RateLimitingExtensions.HealthPath);
+app.MapAppHealthChecks();
 
 app.MapControllers();
 

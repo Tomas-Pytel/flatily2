@@ -12,12 +12,15 @@ namespace Flatily.IntegrationTests.Health
             _factory = factory;
         }
 
-        [Fact]
-        public async Task Health_WithDatabaseAvailable_ReturnsHealthy()
+        // Both endpoints return 200 "Healthy" when the database is up.
+        [Theory]
+        [InlineData("/health/live")]
+        [InlineData("/health/ready")]
+        public async Task Health_WithDatabaseAvailable_ReturnsHealthy(string path)
         {
             var client = _factory.CreateClient();
 
-            var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
+            var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("Healthy", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));

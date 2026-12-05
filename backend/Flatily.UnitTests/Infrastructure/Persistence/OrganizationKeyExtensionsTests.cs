@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Flatily.UnitTests.Infrastructure.Persistence
 {
-    // The model is built in memory only; the connection string is never opened.
     public class OrganizationKeyExtensionsTests
     {
         [Fact]
