@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Flatily.Api.Common.Responses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -65,7 +66,7 @@ namespace Flatily.Api.Common.Extensions
                         ProblemDetails = new ProblemDetails
                         {
                             Status = StatusCodes.Status429TooManyRequests,
-                            Title = "Príliš veľa požiadaviek. Skúste to znova o chvíľu.",
+                            Title = ProblemTitles.TooManyRequests,
                         },
                     });
                 };

@@ -15,6 +15,7 @@ namespace Flatily.IntegrationTests.Infrastructure
         public const string AdminOnlyPath = "/api/v1/test-endpoints/admin-only";
         public const string NotFoundPath = "/api/v1/test-endpoints/not-found";
         public const string InvalidPath = "/api/v1/test-endpoints/invalid";
+        public const string ThrowsPath = "/api/v1/test-endpoints/throws";
         public const string NotFoundMessage = "Testovací záznam neexistuje.";
 
         [Authorize(Policy = Policies.Admin)]
@@ -42,6 +43,14 @@ namespace Flatily.IntegrationTests.Infrastructure
             });
 
             return this.ToActionResult(result);
+        }
+
+        // An unexpected exception: UseExceptionHandler must turn it into 500 ProblemDetails.
+        [AllowAnonymous]
+        [HttpGet("throws")]
+        public ActionResult<string> Throws()
+        {
+            throw new InvalidOperationException("Test exception.");
         }
     }
 }
