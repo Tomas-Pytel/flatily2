@@ -27,14 +27,17 @@ namespace Flatily.Api.Common.Extensions
             app.MapHealthChecks(LivePath, new()
             {
                 Predicate = _ => false,
-            });
+            }).AllowAnonymous();
 
+            // Health endpoints are public (AllowAnonymous), the rest of the API needs a token.
             // Ready: checks the database. It has its own strict rate limit,
             // because every call uses a database connection.
             app.MapHealthChecks(ReadyPath, new()
             {
                 Predicate = check => check.Tags.Contains(ReadyTag),
-            }).RequireRateLimiting(RateLimitingExtensions.HealthPolicy);
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitingExtensions.HealthPolicy);
 
             return app;
         }

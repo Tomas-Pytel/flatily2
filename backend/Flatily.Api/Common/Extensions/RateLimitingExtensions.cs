@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Flatily.Api.Common.Extensions
 {
@@ -29,10 +30,9 @@ namespace Flatily.Api.Common.Extensions
 
                     var settings = GetSettings(context);
 
-                    // One counter per client IP.
-                    // TODO M0-04: limit per user. TODO M0-07: real client IP behind proxy.
+                    // One counter per signed-in user, or per IP for anonymous requests.
                     return RateLimitPartition.GetFixedWindowLimiter(
-                        GetClientIp(context),
+                        GetPartitionKey(context),
                         _ => CreateWindow(settings.PermitLimit, settings.WindowSeconds));
                 });
 
@@ -79,6 +79,21 @@ namespace Flatily.Api.Common.Extensions
             return context.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value;
         }
 
+        // Runs after UseAuthentication, so a valid token is already read.
+        // An invalid token is not authenticated and falls back to the IP.
+        private static string GetPartitionKey(HttpContext context)
+        {
+            string? userId = context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
+            if (context.User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId))
+            {
+                return $"user:{userId}";
+            }
+
+            return $"ip:{GetClientIp(context)}";
+        }
+
+        // TODO M0-07: real client IP behind proxy.
         private static string GetClientIp(HttpContext context)
         {
             return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
