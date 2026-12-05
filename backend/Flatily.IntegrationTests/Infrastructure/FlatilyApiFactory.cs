@@ -26,6 +26,7 @@ namespace Flatily.IntegrationTests.Infrastructure
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
                 $"{_postgres.GetConnectionString()};Timezone=Europe/Bratislava");
+            builder.UseSetting("Supabase:Url", "https://test.supabase.co");
         }
 
         public override async ValueTask DisposeAsync()

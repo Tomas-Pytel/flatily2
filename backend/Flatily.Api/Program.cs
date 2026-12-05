@@ -1,4 +1,5 @@
 using Flatily.Api.Common.Extensions;
+using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
 
 // Registers the service that writes errors as ProblemDetails (JSON).
 builder.Services.AddProblemDetails();
+builder.Services.AddSupabaseAuthentication();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
 
@@ -32,6 +34,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Reads the Bearer token and sets the user. Must run before the rate limiter,
+// so the limiter can later count requests per user (M0-04).
+app.UseAuthentication();
 
 app.UseRateLimiter();
 
