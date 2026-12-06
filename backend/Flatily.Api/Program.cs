@@ -8,6 +8,7 @@ using Flatily.Api.Infrastructure.Persistence.Interceptors;
 using Flatily.Api.Modules.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,9 +65,11 @@ app.UseStatusCodePages(async statusCodeContext =>
     });
 });
 
+// API documentation only in development: /openapi/v1.json and the Scalar UI on /scalar.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
