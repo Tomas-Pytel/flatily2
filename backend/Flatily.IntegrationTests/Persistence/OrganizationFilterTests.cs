@@ -94,6 +94,70 @@ namespace Flatily.IntegrationTests.Persistence
             }
         }
 
+        [Fact]
+        public async Task Save_WithoutCurrentOrganization_Throws()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            User newUser = new User(Guid.NewGuid(), $"{Guid.NewGuid()}@test.sk");
+            await _factory.SeedAsync(newUser);
+
+            using IServiceScope scope = _factory.Services.CreateScope();
+            AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            dbContext.Memberships.Add(new Membership { UserId = newUser.Id, Role = MembershipRole.Manager });
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => dbContext.SaveChangesAsync(cancellationToken));
+        }
+
+        [Fact]
+        public async Task Save_IntoOtherOrganization_Throws()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Membership memberA = await SeedOrganizationWithMemberAsync();
+            Membership memberB = await SeedOrganizationWithMemberAsync();
+            User newUser = new User(Guid.NewGuid(), $"{Guid.NewGuid()}@test.sk");
+            await _factory.SeedAsync(newUser);
+
+            using IServiceScope scope = CreateScopeFor(memberA);
+            AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            dbContext.Memberships.Add(new Membership
+            {
+                OrganizationId = memberB.OrganizationId,
+                UserId = newUser.Id,
+                Role = MembershipRole.Manager,
+            });
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => dbContext.SaveChangesAsync(cancellationToken));
+        }
+
+        [Fact]
+        public async Task Update_OrganizationId_IsNotSaved()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Membership memberA = await SeedOrganizationWithMemberAsync();
+            Membership memberB = await SeedOrganizationWithMemberAsync();
+
+            using (IServiceScope scope = CreateScopeFor(memberA))
+            {
+                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                Membership tracked = await dbContext.Memberships.SingleAsync(m => m.Id == memberA.Id, cancellationToken);
+
+                tracked.OrganizationId = memberB.OrganizationId;
+                tracked.Role = MembershipRole.Manager;
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            using (IServiceScope scope = CreateScopeFor(memberA))
+            {
+                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                Membership saved = await dbContext.Memberships.AsNoTracking().SingleAsync(m => m.Id == memberA.Id, cancellationToken);
+
+                // The other change is saved, only the organization stays.
+                Assert.Equal(memberA.OrganizationId, saved.OrganizationId);
+                Assert.Equal(MembershipRole.Manager, saved.Role);
+            }
+        }
+
         // Same as the middleware does for a real request.
         private IServiceScope CreateScopeFor(Membership membership)
         {

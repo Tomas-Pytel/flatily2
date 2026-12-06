@@ -48,6 +48,14 @@ namespace Flatily.Api.Infrastructure.Persistence
                     entry.Entity.OrganizationId = CurrentOrganizationId
                         ?? throw new InvalidOperationException("Cannot save organization data without a current organization.");
                 }
+                else if (entry.State == EntityState.Added
+                    && CurrentOrganizationId is not null
+                    && entry.Entity.OrganizationId != CurrentOrganizationId)
+                {
+                    // A bug in a service (e.g. OrganizationId taken from the request) must not write into another organization.
+                    // Without a current organization (seed, organization registration) an explicit value is allowed.
+                    throw new InvalidOperationException("Cannot save data into another organization.");
+                }
                 else if (entry.State == EntityState.Modified)
                 {
                     // A row never moves to another organization.
