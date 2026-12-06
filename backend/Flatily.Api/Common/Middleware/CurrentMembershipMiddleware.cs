@@ -53,8 +53,11 @@ namespace Flatily.Api.Common.Middleware
 
             currentUser.SetUser(userId, platformRole == PlatformRole.SuperAdmin);
 
+            // The organization is not known yet, so the global organization filter must be off here.
+            // Safe: the query is limited to the caller's own memberships.
             var memberships = await dbContext.Memberships
                 .AsNoTracking()
+                .IgnoreQueryFilters()
                 .Where(m => m.UserId == userId)
                 .OrderBy(m => m.CreatedAt)
                 .ThenBy(m => m.Id)

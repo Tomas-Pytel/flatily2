@@ -2,7 +2,7 @@ namespace Flatily.Api.Common.Authorization
 {
     // Who is calling the API in this request. Scoped: one instance per request.
     // Filled by CurrentMembershipMiddleware from the token and the memberships table.
-    public class CurrentUser
+    public class CurrentUser : ICurrentOrganization
     {
         public Guid? UserId { get; private set; }
 
