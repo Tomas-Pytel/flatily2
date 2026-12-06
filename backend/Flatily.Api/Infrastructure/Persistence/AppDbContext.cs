@@ -1,4 +1,3 @@
-using System.Reflection;
 using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Entities;
 using Flatily.Api.Modules.Identity.Models;
@@ -10,9 +9,6 @@ namespace Flatily.Api.Infrastructure.Persistence
 {
     public class AppDbContext : DbContext
     {
-        private static readonly MethodInfo ApplyOrganizationFilterMethod = typeof(AppDbContext)
-            .GetMethod(nameof(ApplyOrganizationFilter), BindingFlags.Instance | BindingFlags.NonPublic)!;
-
         private readonly ICurrentOrganization _currentOrganization;
 
         public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentOrganization currentOrganization) : base(options)
@@ -74,23 +70,11 @@ namespace Flatily.Api.Infrastructure.Persistence
                     .IsRowVersion();
             }
 
-            // Every business table gets the organization filter automatically, nothing to add per entity.
-            foreach (Type clrType in modelBuilder.Model.GetEntityTypes()
-                .Select(e => e.ClrType)
-                .Where(t => typeof(IOrganizationEntity).IsAssignableFrom(t))
-                .ToList())
-            {
-                ApplyOrganizationFilterMethod.MakeGenericMethod(clrType).Invoke(this, [modelBuilder]);
-            }
-        }
-
-        // No organization (anonymous or no membership): the filter matches nothing.
-        // Bypass only with IgnoreQueryFilters and a comment why it is safe.
-        private void ApplyOrganizationFilter<TEntity>(ModelBuilder modelBuilder)
-            where TEntity : class, IOrganizationEntity
-        {
-            modelBuilder.Entity<TEntity>()
-                .HasQueryFilter(e => e.OrganizationId == CurrentOrganizationId);
+            // Organization filter: one line for every entity with IOrganizationEntity.
+            // No organization (anonymous or no membership): the filter matches nothing.
+            // Bypass only with IgnoreQueryFilters and a comment why it is safe.
+            // AppDbContextTests fails when a new business entity is missing here.
+            modelBuilder.Entity<Membership>().HasQueryFilter(m => m.OrganizationId == CurrentOrganizationId);
         }
     }
 }
