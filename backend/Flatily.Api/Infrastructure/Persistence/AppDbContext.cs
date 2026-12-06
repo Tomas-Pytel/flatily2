@@ -4,6 +4,7 @@ using Flatily.Api.Common.Entities;
 using Flatily.Api.Modules.Identity.Models;
 using Flatily.Api.Modules.Organizations.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Flatily.Api.Infrastructure.Persistence
 {
@@ -27,6 +28,37 @@ namespace Flatily.Api.Infrastructure.Persistence
 
         // Read on every query, not when the context is created: the middleware sets the organization later.
         private Guid? CurrentOrganizationId => _currentOrganization.OrganizationId;
+
+        // SaveChanges() and SaveChangesAsync() without arguments also end up in these two.
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            SetOrganizationId();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            SetOrganizationId();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        // Services never set OrganizationId by hand, it always comes from the current request.
+        private void SetOrganizationId()
+        {
+            foreach (EntityEntry<IOrganizationEntity> entry in ChangeTracker.Entries<IOrganizationEntity>())
+            {
+                if (entry.State == EntityState.Added && entry.Entity.OrganizationId == Guid.Empty)
+                {
+                    entry.Entity.OrganizationId = CurrentOrganizationId
+                        ?? throw new InvalidOperationException("Cannot save organization data without a current organization.");
+                }
+                else if (entry.State == EntityState.Modified)
+                {
+                    // A row never moves to another organization.
+                    entry.Property(e => e.OrganizationId).IsModified = false;
+                }
+            }
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
