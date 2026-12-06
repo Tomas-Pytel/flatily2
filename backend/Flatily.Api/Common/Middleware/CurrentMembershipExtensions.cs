@@ -8,6 +8,9 @@ namespace Flatily.Api.Common.Middleware
         {
             services.AddScoped<CurrentUser>();
 
+            // Same instance as CurrentUser, so the value set by the middleware is seen everywhere.
+            services.AddScoped<ICurrentOrganization>(serviceProvider => serviceProvider.GetRequiredService<CurrentUser>());
+
             return services;
         }
 
