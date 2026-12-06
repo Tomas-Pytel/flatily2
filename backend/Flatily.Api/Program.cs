@@ -66,10 +66,12 @@ app.UseStatusCodePages(async statusCodeContext =>
 });
 
 // API documentation only in development: /openapi/v1.json and the Scalar UI on /scalar.
+// AllowAnonymous, because the fallback policy would require a token
+// and the web generates its types from the document without one.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
