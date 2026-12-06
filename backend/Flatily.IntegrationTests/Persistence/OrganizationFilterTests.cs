@@ -129,33 +129,21 @@ namespace Flatily.IntegrationTests.Persistence
             await Assert.ThrowsAsync<InvalidOperationException>(() => dbContext.SaveChangesAsync(cancellationToken));
         }
 
+        // OrganizationId is part of the org key (HasOrgKey), so EF itself refuses the change.
         [Fact]
-        public async Task Update_OrganizationId_IsNotSaved()
+        public async Task Update_OrganizationId_Throws()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             Membership memberA = await SeedOrganizationWithMemberAsync();
             Membership memberB = await SeedOrganizationWithMemberAsync();
 
-            using (IServiceScope scope = CreateScopeFor(memberA))
-            {
-                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                Membership tracked = await dbContext.Memberships.SingleAsync(m => m.Id == memberA.Id, cancellationToken);
+            using IServiceScope scope = CreateScopeFor(memberA);
+            AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Membership tracked = await dbContext.Memberships.SingleAsync(m => m.Id == memberA.Id, cancellationToken);
 
-                tracked.OrganizationId = memberB.OrganizationId;
-                tracked.Role = MembershipRole.Manager;
+            tracked.OrganizationId = memberB.OrganizationId;
 
-                await dbContext.SaveChangesAsync(cancellationToken);
-            }
-
-            using (IServiceScope scope = CreateScopeFor(memberA))
-            {
-                AppDbContext dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                Membership saved = await dbContext.Memberships.AsNoTracking().SingleAsync(m => m.Id == memberA.Id, cancellationToken);
-
-                // The other change is saved, only the organization stays.
-                Assert.Equal(memberA.OrganizationId, saved.OrganizationId);
-                Assert.Equal(MembershipRole.Manager, saved.Role);
-            }
+            await Assert.ThrowsAsync<InvalidOperationException>(() => dbContext.SaveChangesAsync(cancellationToken));
         }
 
         // Same as the middleware does for a real request.

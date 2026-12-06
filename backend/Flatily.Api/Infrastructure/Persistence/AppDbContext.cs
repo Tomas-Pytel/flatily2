@@ -59,6 +59,8 @@ namespace Flatily.Api.Infrastructure.Persistence
                 else if (entry.State == EntityState.Modified)
                 {
                     // A row never moves to another organization.
+                    // Entities with HasOrgKey never get here: EF throws earlier, OrganizationId is part of a key.
+                    // This covers entities without the org key.
                     entry.Property(e => e.OrganizationId).IsModified = false;
                 }
             }
