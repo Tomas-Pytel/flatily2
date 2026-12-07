@@ -94,7 +94,7 @@ namespace Flatily.Api.Common.Extensions
             return $"ip:{GetClientIp(context)}";
         }
 
-        // TODO M0-07: real client IP behind proxy.
+        // Behind the hosting proxy UseForwardedHeaders has already set the real client IP here.
         private static string GetClientIp(HttpContext context)
         {
             return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
