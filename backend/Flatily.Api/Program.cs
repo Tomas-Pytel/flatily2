@@ -30,6 +30,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
         context.ProblemDetails.Title = ProblemTitles.InternalServerError;
     }
 });
+builder.Services.AddAppForwardedHeaders();
 builder.Services.AddSupabaseAuthentication();
 builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
@@ -46,6 +47,10 @@ var app = builder.Build();
 // Must be first: it catches exceptions from every middleware below it
 // and returns 500 as ProblemDetails.
 app.UseExceptionHandler();
+
+// Reads X-Forwarded-For and X-Forwarded-Proto from the hosting proxy.
+// Must run before HTTPS redirection and the rate limiter, so they see the real scheme and client IP.
+app.UseForwardedHeaders();
 
 // Adds a ProblemDetails body with a Slovak title to error responses that have no body
 // (e.g. 401 without a token, 403 from a policy, 404 for an unknown URL).
