@@ -21,7 +21,6 @@ namespace Flatily.Api.Common.Middleware
 
         public async Task InvokeAsync(
             HttpContext context,
-            AppDbContext dbContext,
             CurrentUser currentUser,
             IProblemDetailsService problemDetailsService)
         {
@@ -43,6 +42,10 @@ namespace Flatily.Api.Common.Middleware
                     "Neplatný prihlasovací token.");
                 return;
             }
+
+            // Resolved only here, so anonymous requests (e.g. /health/live) never create a DbContext
+            // and do not depend on the database configuration.
+            AppDbContext dbContext = context.RequestServices.GetRequiredService<AppDbContext>();
 
             // The users row may not exist yet (created by the first /me call).
             var platformRole = await dbContext.Users
