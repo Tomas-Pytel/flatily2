@@ -10,6 +10,12 @@
     "api:generate": "openapi-typescript http://localhost:5255/openapi/v1.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
