@@ -31,6 +31,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
     }
 });
 builder.Services.AddAppForwardedHeaders();
+builder.Services.AddAppCors();
 builder.Services.AddSupabaseAuthentication();
 builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
@@ -78,6 +79,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
 }
+
+// Lets the web call the API from the browser. Before the HTTPS redirect, because a preflight must not be
+// redirected, and before the rate limiter and authentication, so their errors have the CORS headers too.
+app.UseCors();
 
 app.UseHttpsRedirection();
 
