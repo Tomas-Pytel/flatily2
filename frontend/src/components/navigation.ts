@@ -1,17 +1,4 @@
-import {
-  Building2,
-  ChartColumn,
-  CreditCard,
-  FileSignature,
-  FileText,
-  LayoutDashboard,
-  Megaphone,
-  Receipt,
-  Settings,
-  Users,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+import { LayoutDashboard, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   label: string;
