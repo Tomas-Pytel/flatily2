@@ -75,6 +75,34 @@ const theme: Theme = createTheme({
       defaultProps: { variant: "outlined" },
       styleOverrides: { root: { borderRadius: 12 } },
     },
+    // Form fields: a small label above the field and a grey background.
+    MuiTextField: {
+      defaultProps: { size: "small" },
+    },
+    MuiInputLabel: {
+      // Always in the "shrunk" state, so the placeholder is visible too.
+      defaultProps: { shrink: true },
+      styleOverrides: {
+        root: {
+          position: "static",
+          transform: "none",
+          maxWidth: "none",
+          marginBottom: 6,
+          fontSize: 12,
+          fontWeight: 600,
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      // No gap in the border, because the label is not on it.
+      defaultProps: { notched: false },
+      styleOverrides: {
+        root: {
+          fontSize: 14,
+          backgroundColor: "var(--mui-palette-background-default)",
+        },
+      },
+    },
   },
 });
 

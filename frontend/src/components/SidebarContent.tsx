@@ -13,8 +13,9 @@ import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { ChevronLeft } from "lucide-react";
+import SignOutButton from "./auth/SignOutButton";
+import Logo from "./Logo";
 import { isActive, navGroups, type NavItem } from "./navigation";
-import Image from "next/image";
 
 interface SidebarContentProps {
   // Shows only icons, labels move to tooltips. Used on desktop.
@@ -93,15 +94,9 @@ export default function SidebarContent({
           justifyContent: collapsed ? "center" : "flex-start",
         }}
       >
-        <Image src="/favicon.ico" alt="Flatily logo" width={32} height={32} />
-        {!collapsed && (
-          <Typography
-            component="span"
-            sx={{ flexGrow: 1, fontSize: 18, fontWeight: 700 }}
-          >
-            Flatily
-          </Typography>
-        )}
+        <Box sx={{ flexGrow: collapsed ? 0 : 1 }}>
+          <Logo iconOnly={collapsed} />
+        </Box>
         {!collapsed && onCollapse && (
           <IconButton
             size="small"
@@ -116,7 +111,7 @@ export default function SidebarContent({
       <Box
         component="nav"
         aria-label="Hlavné menu"
-        sx={{ overflowX: "hidden", overflowY: "auto", p: 1.25 }}
+        sx={{ flexGrow: 1, overflowX: "hidden", overflowY: "auto", p: 1.25 }}
       >
         {navGroups.map((group) => (
           <Box key={group.id} sx={{ mb: 1.5 }}>
@@ -135,6 +130,10 @@ export default function SidebarContent({
             </List>
           </Box>
         ))}
+      </Box>
+      <Divider />
+      <Box sx={{ p: 1.25 }}>
+        <SignOutButton collapsed={collapsed} />
       </Box>
     </>
   );
