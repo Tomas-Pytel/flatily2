@@ -1,17 +1,20 @@
 "use client";
-import { useEffect, useSyncExternalStore } from "react";
-import { getStatus, refresh, subscribe, type AuthStatus } from "./session";
+import { useEffect, useState } from "react";
+import { getSupabase } from "@/lib/supabase";
 
-// Current sign-in status, the component re-renders when it changes.
+export type AuthStatus = "loading" | "signedIn" | "signedOut";
+
+// Current sign-in status, the component re-renders when it changes (also from another tab).
 export function useAuthStatus(): AuthStatus {
-  // The server does not know the status, so it always renders "loading".
-  const status = useSyncExternalStore<AuthStatus>(subscribe, getStatus, () => "loading");
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
-  // After a page load the memory is empty, so ask for a new token.
   useEffect(() => {
-    if (getStatus() === "loading") {
-      void refresh();
-    }
+    // Supabase calls this once at the start and then on every change.
+    const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
+      setStatus(session ? "signedIn" : "signedOut");
+    });
+
+    return () => data.subscription.unsubscribe();
   }, []);
 
   return status;
