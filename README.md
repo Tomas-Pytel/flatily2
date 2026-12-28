@@ -47,15 +47,42 @@ flatily/
 
 ## Spustenie
 
+Web potrebuje bežiace API, preto spusti najprv backend a potom frontend, každý vo vlastnom termináli. Prihlasuje sa účtom zo Supabase Auth.
+
 ### Backend
+
+Pri prvom spustení nastav pripojenie na databázu. Uloží sa do user secrets, teda mimo repozitára:
 
 ```bash
 cd backend
-dotnet restore
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Port=5432;Database=postgres;Username=...;Password=..." --project Flatily.Api
+```
+
+Vytvor alebo aktualizuj tabuľky v databáze:
+
+```bash
+dotnet tool restore
+dotnet ef database update --project Flatily.Api
+```
+
+Spusti API:
+
+```bash
 dotnet run --project Flatily.Api
 ```
 
-API beží na `http://localhost:5255`. Dokumentácia OpenAPI je v režime Development na `http://localhost:5255/openapi/v1.json`.
+API beží na `http://localhost:5255`. V režime Development je k dispozícii aj dokumentácia:
+
+- `http://localhost:5255/scalar`: prehľad endpointov, dajú sa odtiaľ aj volať
+- `http://localhost:5255/openapi/v1.json`: OpenAPI dokument, z ktorého sa generujú typy pre web
+
+Nastavenia API sú v `appsettings.json` a `appsettings.Development.json`. Na hostingu sa nastavujú premennými prostredia:
+
+| Premenná | Čo je |
+| --- | --- |
+| `ConnectionStrings__DefaultConnection` | Pripojenie na databázu (tajné) |
+| `Supabase__Url` | Adresa projektu Supabase |
+| `Cors__AllowedOrigins__0` | Adresa webu, ktorý smie volať API |
 
 Testy:
 
@@ -64,7 +91,17 @@ cd backend
 dotnet test
 ```
 
+Integračné testy si spúšťajú vlastný Postgres, preto musí bežať Docker.
+
 ### Frontend
+
+Pri prvom spustení skopíruj `frontend/.env.example` do `frontend/.env.local` a vyplň hodnoty:
+
+| Premenná | Čo je |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Adresa projektu Supabase, rovnaká ako v API |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Verejný (publishable) kľúč, nikdy nie tajný (secret) |
+| `NEXT_PUBLIC_API_URL` | Adresa API, lokálne `http://localhost:5255` |
 
 ```bash
 cd frontend
@@ -80,3 +117,11 @@ Lint a produkčný build:
 npm run lint
 npm run build
 ```
+
+### Typy API pre web
+
+Typy v `frontend/src/lib/api/schema.d.ts` sa generujú z OpenAPI dokumentu a ručne sa neupravujú. Po každej zmene endpointu alebo DTO:
+
+1. spusti API,
+2. v priečinku `frontend` spusti `npm run api:generate`,
+3. zmenený `schema.d.ts` commitni spolu so zmenou API.

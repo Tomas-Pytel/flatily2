@@ -10,9 +10,20 @@
     "api:generate": "openapi-typescript http://localhost:5255/openapi/v1.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@hookform/resolvers": "^7.0.25",
+    "@mui/material": "^9.6.0",
+    "@mui/material-nextjs": "^9.6.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.95.0",
     "next": "16.4.6",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-hook-form": "^7.94.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24",
