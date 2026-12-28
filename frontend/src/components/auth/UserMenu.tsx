@@ -7,7 +7,6 @@ import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { ChevronsUpDown, LogOut } from "lucide-react";
-import { getRoleLabel } from "@/lib/auth/roles";
 import { logout } from "@/lib/auth/session";
 import { useCurrentUser } from "./CurrentUserProvider";
 
@@ -30,6 +29,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
   // Element the menu opens at, null when the menu is closed.
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
+  // Without a name the email is shown once, in place of the name.
   const name = me.fullName ?? me.email;
 
   // After a successful sign out RequireAuth redirects to /login.
@@ -74,7 +74,7 @@ export default function UserMenu({ collapsed }: UserMenuProps) {
           <>
             <ListItemText
               primary={name}
-              secondary={getRoleLabel(me)}
+              secondary={me.fullName ? me.email : undefined}
               sx={{ my: 0 }}
               slotProps={{
                 primary: { noWrap: true, sx: { fontSize: 14, fontWeight: 600 } },
