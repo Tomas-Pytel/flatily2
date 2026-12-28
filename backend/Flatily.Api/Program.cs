@@ -1,6 +1,5 @@
 using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Extensions;
-using Flatily.Api.Common.Middleware;
 using Flatily.Api.Common.Responses;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
@@ -33,7 +32,6 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 builder.Services.AddAppForwardedHeaders();
 builder.Services.AddAppCors();
 builder.Services.AddSupabaseAuthentication();
-builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
@@ -54,7 +52,7 @@ app.UseExceptionHandler();
 app.UseForwardedHeaders();
 
 // Adds a ProblemDetails body with a Slovak title to error responses that have no body
-// (e.g. 401 without a token, 403 from a policy, 404 for an unknown URL).
+// (e.g. 401 without a token, 404 for an unknown URL).
 app.UseStatusCodePages(async statusCodeContext =>
 {
     HttpContext httpContext = statusCodeContext.HttpContext;
@@ -91,10 +89,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseRateLimiter();
-
-// Current organization and role from memberships. After the rate limiter,
-// so rejected requests do not hit the database.
-app.UseCurrentMembership();
 
 app.UseAuthorization();
 

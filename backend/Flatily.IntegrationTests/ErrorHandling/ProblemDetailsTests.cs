@@ -39,17 +39,6 @@ namespace Flatily.IntegrationTests.ErrorHandling
             await AssertProblemAsync(response, HttpStatusCode.Unauthorized, ProblemTitles.Unauthorized);
         }
 
-        // Signed in, but no role for the policy.
-        [Fact]
-        public async Task PolicyFails_ReturnsForbiddenAsProblemDetails()
-        {
-            HttpClient client = _factory.CreateClientFor(Guid.NewGuid());
-
-            HttpResponseMessage response = await client.GetAsync(TestEndpointsController.AdminOnlyPath, TestContext.Current.CancellationToken);
-
-            await AssertProblemAsync(response, HttpStatusCode.Forbidden, ProblemTitles.Forbidden);
-        }
-
         // The exception message must not leak to the client.
         [Fact]
         public async Task UnhandledException_ReturnsInternalServerErrorAsProblemDetails()

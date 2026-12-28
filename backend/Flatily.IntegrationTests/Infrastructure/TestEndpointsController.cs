@@ -1,5 +1,4 @@
 using Ardalis.Result;
-using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Responses;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,23 +6,15 @@ using Microsoft.AspNetCore.Mvc;
 namespace Flatily.IntegrationTests.Infrastructure
 {
     // Exists only in tests (added in FlatilyApiFactory). Lets tests go through the whole HTTP pipeline
-    // with a real policy or a real Result mapping before the API has such endpoints.
+    // with a real Result mapping before the API has such endpoints.
     [Route("api/v1/test-endpoints")]
     [ApiController]
     public class TestEndpointsController : ControllerBase
     {
-        public const string AdminOnlyPath = "/api/v1/test-endpoints/admin-only";
         public const string NotFoundPath = "/api/v1/test-endpoints/not-found";
         public const string InvalidPath = "/api/v1/test-endpoints/invalid";
         public const string ThrowsPath = "/api/v1/test-endpoints/throws";
         public const string NotFoundMessage = "Testovací záznam neexistuje.";
-
-        [Authorize(Policy = Policies.Admin)]
-        [HttpGet("admin-only")]
-        public ActionResult<string> AdminOnly()
-        {
-            return this.ToActionResult(Result<string>.Success("ok"));
-        }
 
         [AllowAnonymous]
         [HttpGet("not-found")]
