@@ -2,7 +2,7 @@ using Flatily.Api.Common.Entities;
 
 namespace Flatily.Api.Modules.Identity.Models
 {
-    public class User : Entity, IHasTimestamps
+    public class User : Entity
     {
         public User(Guid id, string email)
         {
@@ -13,8 +13,6 @@ namespace Flatily.Api.Modules.Identity.Models
         public string Email { get; set; }
 
         public string? FullName { get; set; }
-
-        public string? PlatformRole { get; set; }
 
         public DateTimeOffset CreatedAt { get; set; }
 

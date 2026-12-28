@@ -40,15 +40,6 @@ export interface paths {
                         "application/problem+json": components["schemas"]["ProblemDetails"];
                     };
                 };
-                /** @description Forbidden */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/problem+json": components["schemas"]["ProblemDetails"];
-                    };
-                };
             };
         };
         put?: never;
@@ -68,16 +59,6 @@ export interface components {
             id: string;
             email: string;
             fullName: null | string;
-            isSuperAdmin: boolean;
-            membership: null | components["schemas"]["MeMembershipDto"];
-        };
-        MeMembershipDto: {
-            /** Format: uuid */
-            organizationId: string;
-            organizationName: string;
-            role: string;
-            /** Format: uuid */
-            tenantId: null | string;
         };
         ProblemDetails: {
             type?: null | string;

@@ -5,5 +5,4 @@ import type { components } from "./schema";
 type Schemas = components["schemas"];
 
 export type MeDto = Schemas["MeDto"];
-export type MeMembershipDto = Schemas["MeMembershipDto"];
 export type ProblemDetails = Schemas["ProblemDetails"];

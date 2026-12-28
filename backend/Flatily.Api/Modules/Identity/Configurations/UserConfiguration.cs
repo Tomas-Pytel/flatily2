@@ -8,12 +8,7 @@ namespace Flatily.Api.Modules.Identity.Configurations
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
-            builder.ToTable("users", t =>
-            {
-                t.HasCheckConstraint(
-                    "ck_users_platform_role",
-                    $"platform_role in ('{PlatformRole.SuperAdmin}')");
-            });
+            builder.ToTable("users");
 
             builder.Property(x => x.Id).ValueGeneratedNever();
 

@@ -1,4 +1,5 @@
 using Ardalis.Result;
+using Flatily.Api.Common.Extensions;
 using Flatily.Api.Common.Responses;
 using Flatily.Api.Modules.Identity.DTOs;
 using Flatily.Api.Modules.Identity.Services.Interfaces;
@@ -22,11 +23,10 @@ namespace Flatily.Api.Modules.Identity.Controllers
             _meService = meService;
         }
 
-        // Works without a membership: the web calls it right after sign-in.
+        // The web calls it right after sign-in.
         [HttpGet]
         [ProducesResponseType<MeDto>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
-        [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
         public async Task<ActionResult<MeDto>> Get(CancellationToken cancellationToken)
         {
             string? email = User.FindFirst(EmailClaim)?.Value;
@@ -39,7 +39,7 @@ namespace Flatily.Api.Modules.Identity.Controllers
                     title: ProblemTitles.Unauthorized);
             }
 
-            Result<MeDto> result = await _meService.GetAsync(email, cancellationToken);
+            Result<MeDto> result = await _meService.GetAsync(User.GetUserId(), email, cancellationToken);
             return this.ToActionResult(result);
         }
     }

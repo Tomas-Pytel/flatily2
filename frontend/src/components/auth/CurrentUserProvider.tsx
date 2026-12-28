@@ -11,7 +11,7 @@ import { logout } from "@/lib/auth/session";
 
 const CurrentUserContext = createContext<MeDto | null>(null);
 
-// Signed-in user with the organization and role from /me.
+// Signed-in user from /me.
 export function useCurrentUser(): MeDto {
   const me = useContext(CurrentUserContext);
   if (!me) {
@@ -28,8 +28,13 @@ interface MeResult {
 async function loadMe(): Promise<MeResult> {
   try {
     const { data, error } = await api.GET("/api/v1/me");
-    return data ? { me: data } : { error: getErrorMessage(error) };
-  } catch {
+    if (data) {
+      return { me: data };
+    }
+    console.error("Loading /me failed.", error);
+    return { error: getErrorMessage(error) };
+  } catch (error) {
+    console.error("Loading /me failed.", error);
     return { error: apiUnavailable };
   }
 }
@@ -69,20 +74,15 @@ export default function CurrentUserProvider({
     return <PageSkeleton />;
   }
 
-  const { me } = result;
-  if (me && (me.membership || me.isSuperAdmin)) {
-    return <CurrentUserContext value={me}>{children}</CurrentUserContext>;
+  if (result.me) {
+    return (
+      <CurrentUserContext value={result.me}>{children}</CurrentUserContext>
+    );
   }
 
-  // Either /me failed (also 403 for a deactivated user), or the user has no organization yet.
-  // The screen to finish the registration comes in M1-02.
   return (
     <Container maxWidth="sm" sx={{ py: 8 }}>
-      <Alert severity={me ? "info" : "error"}>
-        {me
-          ? "Váš účet zatiaľ nie je priradený k žiadnej organizácii."
-          : result.error}
-      </Alert>
+      <Alert severity="error">{result.error}</Alert>
       <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
         <Button variant="contained" onClick={handleRetry}>
           Skúsiť znova

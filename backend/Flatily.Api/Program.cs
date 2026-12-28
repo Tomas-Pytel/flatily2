@@ -1,10 +1,8 @@
 using Flatily.Api.Common.Authorization;
 using Flatily.Api.Common.Extensions;
-using Flatily.Api.Common.Middleware;
 using Flatily.Api.Common.Responses;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
-using Flatily.Api.Infrastructure.Persistence.Interceptors;
 using Flatily.Api.Modules.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,14 +10,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<TimestampsInterceptor>();
-
-builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) => options
+builder.Services.AddDbContext<AppDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured."))
-    .UseSnakeCaseNamingConvention()
-    .AddInterceptors(serviceProvider.GetRequiredService<TimestampsInterceptor>()));
+    .UseSnakeCaseNamingConvention());
 
 // Registers the service that writes errors as ProblemDetails (JSON).
 // 500 from UseExceptionHandler gets a Slovak title. Other statuses set their title where they are created.
@@ -33,7 +27,6 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 builder.Services.AddAppForwardedHeaders();
 builder.Services.AddAppCors();
 builder.Services.AddSupabaseAuthentication();
-builder.Services.AddCurrentMembership();
 builder.Services.AddAppAuthorization();
 builder.Services.AddGlobalRateLimiter();
 builder.Services.AddAppHealthChecks();
@@ -54,7 +47,7 @@ app.UseExceptionHandler();
 app.UseForwardedHeaders();
 
 // Adds a ProblemDetails body with a Slovak title to error responses that have no body
-// (e.g. 401 without a token, 403 from a policy, 404 for an unknown URL).
+// (e.g. 401 without a token, 404 for an unknown URL).
 app.UseStatusCodePages(async statusCodeContext =>
 {
     HttpContext httpContext = statusCodeContext.HttpContext;
@@ -91,10 +84,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseRateLimiter();
-
-// Current organization and role from memberships. After the rate limiter,
-// so rejected requests do not hit the database.
-app.UseCurrentMembership();
 
 app.UseAuthorization();
 

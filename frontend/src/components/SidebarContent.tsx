@@ -13,7 +13,6 @@ import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { ChevronLeft } from "lucide-react";
-import { useCurrentUser } from "./auth/CurrentUserProvider";
 import UserMenu from "./auth/UserMenu";
 import Logo from "./Logo";
 import { isActive, navGroups, type NavItem } from "./navigation";
@@ -31,7 +30,6 @@ export default function SidebarContent({
   onNavigate,
 }: SidebarContentProps) {
   const pathname = usePathname();
-  const me = useCurrentUser();
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon;
@@ -97,10 +95,7 @@ export default function SidebarContent({
         }}
       >
         <Box sx={{ flexGrow: collapsed ? 0 : 1, minWidth: 0 }}>
-          <Logo
-            iconOnly={collapsed}
-            subtitle={me.membership?.organizationName}
-          />
+          <Logo iconOnly={collapsed} />
         </Box>
         {!collapsed && onCollapse && (
           <IconButton
