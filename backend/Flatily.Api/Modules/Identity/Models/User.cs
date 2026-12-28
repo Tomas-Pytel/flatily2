@@ -14,8 +14,6 @@ namespace Flatily.Api.Modules.Identity.Models
 
         public string? FullName { get; set; }
 
-        public string? PlatformRole { get; set; }
-
         public DateTimeOffset CreatedAt { get; set; }
 
         public DateTimeOffset UpdatedAt { get; set; }
