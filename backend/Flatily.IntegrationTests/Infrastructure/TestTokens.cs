@@ -17,33 +17,19 @@ namespace Flatily.IntegrationTests.Infrastructure
             KeyId = "test-key",
         };
 
-        public static string Create(
-            Guid userId,
-            string issuer = Issuer,
-            string audience = Audience,
-            DateTime? expires = null,
-            SecurityKey? signingKey = null,
-            string? email = null)
+        public static string Create(Guid userId, string email)
         {
-            var now = DateTime.UtcNow;
-            var expiresAt = expires ?? now.AddHours(1);
-
-            var descriptor = new SecurityTokenDescriptor
+            SecurityTokenDescriptor descriptor = new SecurityTokenDescriptor
             {
-                Issuer = issuer,
-                Audience = audience,
-                IssuedAt = expiresAt < now ? expiresAt.AddHours(-1) : now,
-                NotBefore = expiresAt < now ? expiresAt.AddHours(-1) : now,
-                Expires = expiresAt,
+                Issuer = Issuer,
+                Audience = Audience,
+                Expires = DateTime.UtcNow.AddHours(1),
                 Claims = new Dictionary<string, object>
                 {
                     [JwtRegisteredClaimNames.Sub] = userId.ToString(),
-                    ["role"] = "authenticated",
-                    ["email"] = email ?? $"{userId}@test.sk",
+                    ["email"] = email,
                 },
-                SigningCredentials = new SigningCredentials(
-                    signingKey ?? SigningKey,
-                    SecurityAlgorithms.EcdsaSha256),
+                SigningCredentials = new SigningCredentials(SigningKey, SecurityAlgorithms.EcdsaSha256),
             };
 
             return new JsonWebTokenHandler().CreateToken(descriptor);
