@@ -3,7 +3,6 @@ using Flatily.Api.Common.Extensions;
 using Flatily.Api.Common.Responses;
 using Flatily.Api.Infrastructure.Authentication;
 using Flatily.Api.Infrastructure.Persistence;
-using Flatily.Api.Infrastructure.Persistence.Interceptors;
 using Flatily.Api.Modules.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -11,14 +10,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<TimestampsInterceptor>();
-
-builder.Services.AddDbContext<AppDbContext>((serviceProvider, options) => options
+builder.Services.AddDbContext<AppDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured."))
-    .UseSnakeCaseNamingConvention()
-    .AddInterceptors(serviceProvider.GetRequiredService<TimestampsInterceptor>()));
+    .UseSnakeCaseNamingConvention());
 
 // Registers the service that writes errors as ProblemDetails (JSON).
 // 500 from UseExceptionHandler gets a Slovak title. Other statuses set their title where they are created.
