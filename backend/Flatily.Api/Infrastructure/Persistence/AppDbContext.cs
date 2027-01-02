@@ -1,5 +1,6 @@
 using Flatily.Api.Common.Entities;
 using Flatily.Api.Modules.Identity.Models;
+using Flatily.Api.Modules.Properties.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Flatily.Api.Infrastructure.Persistence
@@ -11,6 +12,10 @@ namespace Flatily.Api.Infrastructure.Persistence
         }
 
         public DbSet<User> Users => Set<User>();
+
+        public DbSet<Owner> Owners => Set<Owner>();
+
+        public DbSet<Property> Properties => Set<Property>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
